@@ -49,9 +49,15 @@ pip install -r requirements.txt
 
 API_KEY=你的key
 
-
 ### 3️⃣ 启动服务
+
 python app.py
+
+### 运行Demo截图
+
+<img width="2158" height="1428" alt="image" src="https://github.com/user-attachments/assets/326664f4-1cde-4faa-8859-d79cb3859b2a" />
+
 
 
 ### ⚠️ 注意：请勿将 `.env` 文件上传到 GitHub，以防止 API Key 泄露。
+
