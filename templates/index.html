@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IELTS AI Scoring</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+        }
+        textarea, input, select {
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .card {
+            background: #f4f4f4;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🎓 IELTS AI 写作评分系统</h2>
+
+<input id="question" placeholder="请输入作文题目">
+
+<textarea id="essay" rows="8" placeholder="请输入作文内容"></textarea>
+
+<select id="type">
+    <option value="task2">Task 2（大作文）</option>
+    <option value="task1">Task 1（小作文）</option>
+</select>
+
+<button onclick="submitEssay()">开始评分</button>
+
+<div id="loading" style="display:none;">⏳ AI评分中...</div>
+
+<div id="result"></div>
+
+<script>
+function submitEssay() {
+
+    document.getElementById("loading").style.display = "block";
+
+    const question = document.getElementById("question").value;
+    const essay = document.getElementById("essay").value;
+    const type = document.getElementById("type").value;
+
+    fetch("/score", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            question: question,
+            essay: essay,
+            type: type
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("loading").style.display = "none";
+
+        if (data.error) {
+            document.getElementById("result").innerHTML =
+                "<div class='card'>❌ API错误：" + JSON.stringify(data.error) + "</div>";
+            return;
+        }
+
+        let html = `
+            <div class="card">
+                <h3>总分：${data.overall_score}</h3>
+            </div>
+
+            <div class="card">
+                <h4>评分详情</h4>
+                <p>Task: ${data.task_response?.score || data.task_achievement?.score}</p>
+                <p>Coherence: ${data.coherence_cohesion.score}</p>
+                <p>Lexical: ${data.lexical_resource.score}</p>
+                <p>Grammar: ${data.grammar.score}</p>
+            </div>
+
+            <div class="card">
+                <h4>修改建议</h4>
+                <pre>${(data.corrections || []).join("\n")}</pre>
+            </div>
+
+            <div class="card">
+                <h4>高分范文（英文）</h4>
+                <p>${data.band_sample.essay_en}</p>
+            </div>
+
+            <div class="card">
+                <h4>高分范文（中文）</h4>
+                <p>${data.band_sample.essay_zh}</p>
+            </div>
+        `;
+
+        document.getElementById("result").innerHTML = html;
+    });
+}
+</script>
+
+</body>
+</html>
